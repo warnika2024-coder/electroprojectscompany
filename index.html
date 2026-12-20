@@ -1,29 +1,349 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ElectroProjects Store</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#131921" />
+  <title>Electro Projects Store</title>
   <style>
-    :root{--dark:#131921;--nav:#232f3e;--accent:#febd69;--yellow:#ffd814}*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}body{background:#f3f3f3;padding-bottom:70px}header{background:var(--dark);color:#fff;padding:12px;position:sticky;top:0;z-index:10}.brand{font-size:21px;font-weight:700;margin-bottom:8px}.brand span{color:var(--accent)}#search{width:100%;padding:10px;border:0;border-radius:6px}.cats{display:flex;gap:8px;padding:10px 12px;background:var(--nav);overflow:auto}.cats button{border:0;border-radius:20px;padding:7px 14px;background:#ffffff22;color:#fff;white-space:nowrap}.cats button.active{background:var(--accent);color:#111}.banner{margin:12px;padding:14px;border-radius:10px;color:#fff;background:linear-gradient(135deg,#232f3e,#37475a)}.banner h2{color:var(--accent);margin-bottom:4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}.card{background:#fff;border-radius:8px;padding:10px}.featured{grid-column:span 2;border:2px solid var(--accent)}.icon{height:95px;background:#eef1f5;border-radius:6px;display:grid;place-items:center;font-size:42px;margin-bottom:8px}.card h3{font-size:15px}.card p{font-size:13px;color:#555;margin:5px 0}.customizer{background:#f8f9fa;border:1px solid #e0e0e0;border-radius:6px;padding:8px;margin:8px 0}.addon{display:flex;justify-content:space-between;font-size:12px;padding:5px 0}.addon label{display:flex;align-items:center;gap:5px}.meta{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.price{font-weight:700}.days{font-size:12px;background:#e6f4ea;color:#137333;padding:4px 7px;border-radius:12px}.add{width:100%;border:0;border-radius:20px;background:var(--yellow);padding:9px;font-weight:700}.view{display:none}.view.active{display:block}.cart{padding:12px}.item{background:#fff;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between}.checkout{background:#fff;padding:16px;border-radius:8px}.checkout button{width:100%;border:0;border-radius:8px;background:var(--yellow);padding:12px;font-weight:700;margin-top:10px}nav{position:fixed;bottom:0;width:100%;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:9px}nav button{border:0;background:none}
+    :root {
+      --primary: #131921;
+      --secondary: #232f3e;
+      --accent: #febd69;
+      --cta: #ffd814;
+      --bg: #f3f3f3;
+      --text: #0f1111;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 75px; }
+
+    header { background: var(--primary); color: white; padding: 12px; position: sticky; top: 0; z-index: 100; }
+    .brand { font-size: 1.2rem; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .brand span { color: var(--accent); }
+    .search-bar { display: flex; background: white; border-radius: 6px; overflow: hidden; }
+    .search-bar input { flex: 1; border: none; padding: 10px; font-size: 0.95rem; outline: none; }
+    .search-bar button { background: var(--accent); border: none; padding: 0 14px; font-weight: bold; cursor: pointer; }
+
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: var(--secondary); scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-btn { background: rgba(255,255,255,0.12); color: white; border: none; padding: 6px 14px; border-radius: 20px; white-space: nowrap; font-size: 0.85rem; cursor: pointer; }
+    .cat-btn.active { background: var(--accent); color: var(--primary); font-weight: bold; }
+
+    .banner { background: linear-gradient(135deg, #232f3e, #37475a); color: white; margin: 12px; padding: 14px; border-radius: 10px; }
+    .banner h2 { font-size: 1.1rem; margin-bottom: 4px; color: var(--accent); }
+    .banner p { font-size: 0.82rem; opacity: 0.9; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 12px; }
+    .card { background: white; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card.featured { grid-column: span 2; border: 2px solid var(--accent); }
+    .card-img { height: 95px; background: #eef1f5; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin-bottom: 8px; }
+    .card h3 { font-size: 0.95rem; margin-bottom: 4px; line-height: 1.25; }
+    .card p { font-size: 0.78rem; color: #565959; margin-bottom: 8px; }
+
+    .customizer { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 8px; margin-bottom: 10px; }
+    .customizer-title { font-size: 0.78rem; font-weight: bold; margin-bottom: 6px; color: #232f3e; }
+    .addon-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; padding: 5px 0; border-bottom: 1px dashed #e2e2e2; cursor: pointer; }
+    .addon-row:last-child { border-bottom: none; }
+    .addon-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
+    .addon-meta { font-size: 0.72rem; color: #007185; font-weight: 600; white-space: nowrap; }
+
+    .meta-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .price { font-size: 1.1rem; font-weight: bold; color: #0f1111; }
+    .delivery-tag { font-size: 0.75rem; background: #e6f4ea; color: #137333; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
+
+    .add-btn { background: var(--cta); border: none; padding: 9px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; cursor: pointer; width: 100%; }
+    .add-btn:active { background: #f7ca00; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .cart-container { padding: 12px; }
+    .cart-item { background: white; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .cart-specs { font-size: 0.75rem; color: #555; margin-top: 3px; }
+    .cart-deliv { font-size: 0.75rem; color: #137333; font-weight: 600; margin-top: 3px; }
+    .checkout-box { background: white; padding: 16px; border-radius: 8px; margin-top: 12px; }
+    .checkout-btn { background: var(--cta); border: none; width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1rem; margin-top: 10px; cursor: pointer; }
+
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #ddd; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+    nav button { background: none; border: none; font-size: 0.85rem; color: #555; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; position: relative; }
+    nav button.active { color: var(--primary); font-weight: bold; }
+    .badge { position: absolute; top: -4px; right: -10px; background: #b12704; color: white; font-size: 0.7rem; padding: 1px 6px; border-radius: 10px; }
   </style>
 </head>
 <body>
-<header><div class="brand">Electro<span>Projects</span></div><input id="search" placeholder="Search custom shoes, BP ring..."></header>
-<div id="home" class="view active">
-  <div class="cats"><button class="active" data-cat="All">All</button><button data-cat="Wearables">Wearables</button><button data-cat="Desk Gadgets">Desk Gadgets</button><button data-cat="Accessories">Accessories</button></div>
-  <div class="banner"><h2>Build Your Custom Piezo Shoes</h2><p>Select hardware add-ons. Price and build time update automatically.</p></div><div class="grid" id="grid"></div>
-</div>
-<div id="cart" class="view"><div class="cart"><h2>Your Shopping Cart</h2><div id="items"></div><div class="checkout" id="checkout" style="display:none"><div style="display:flex;justify-content:space-between;font-weight:bold"><span>Total</span><span id="total">₹0</span></div><button onclick="checkout()">Proceed to Buy</button></div></div></div>
-<nav><button onclick="tab('home')">🏠 Shop</button><button onclick="tab('cart')">🛒 Cart (<span id="badge">0</span>)</button></nav>
-<script>
-const products=[{id:1,name:'Custom Piezoelectric Smart Shoes',cat:'Wearables',icon:'👟',featured:true,desc:'Piezo Power Core + USB charging. Customize with extra modules:',base:1299,days:4,addons:[['oled','Dual OLED Step & Battery Screens',350,2],['solar','Side Solar Panel + Diode Charging',250,1],['bat','High-Capacity 18650 Battery Upgrade',150,0],['ble','Bluetooth App Step & Calorie Sync',300,2]]},{id:2,name:'VitalPulse BP & HR Smart Ring',cat:'Wearables',icon:'💍',desc:'Tracks pulse, SpO2, sleep and BP trends.',base:2499,days:2},{id:3,name:'Mini Desk Buddy Robot',cat:'Desk Gadgets',icon:'🤖',desc:'Interactive study companion with mood expressions.',base:899,days:3},{id:4,name:'Piezo Tap-to-Light Keychain',cat:'Accessories',icon:'🔦',desc:'Squeeze-powered emergency LED light.',base:249,days:2},{id:5,name:'Smart Posture Alert Clip',cat:'Wearables',icon:'🎽',desc:'Vibrates gently when you slouch.',base:549,days:2}];let cat='All',cart=[];
-document.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll('.cats button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()});document.querySelector('#search').oninput=render;
-function config(p){let price=p.base,days=p.days,addons=[];(p.addons||[]).forEach(a=>{let x=document.querySelector('#a'+p.id+a[0]);if(x&&x.checked){price+=a[2];days+=a[3];addons.push(a[1])}});return{price,days,addons}}
-function render(){let q=document.querySelector('#search').value.toLowerCase();document.querySelector('#grid').innerHTML=products.filter(p=>(cat==='All'||p.cat===cat)&&(p.name+' '+p.desc).toLowerCase().includes(q)).map(p=>{let add=(p.addons||[]).map(a=>`<div class="addon"><label><input type="checkbox" id="a${p.id}${a[0]}" onchange="update(${p.id})"> ${a[1]}</label><span>+₹${a[2]} · +${a[3]}d</span></div>`).join('');return`<div class="card ${p.featured?'featured':''}"><div class="icon">${p.icon}</div><h3>${p.name}</h3><p>${p.desc}</p>${p.addons?`<div class="customizer">${add}</div>`:''}<div class="meta"><span class="price" id="p${p.id}">₹${p.base}</span><span class="days" id="d${p.id}">🚚 ${p.days} Days</span></div><button class="add" onclick="add(${p.id})">Add to Cart</button></div>`}).join('')}
-function update(id){let p=products.find(x=>x.id===id),c=config(p);document.querySelector('#p'+id).textContent='₹'+c.price;document.querySelector('#d'+id).textContent='🚚 '+c.days+' Days'}
-function add(id){let p=products.find(x=>x.id===id),c=config(p),key=id+'-'+c.addons.join('|'),e=cart.find(x=>x.key===key);if(e)e.qty++;else cart.push({key,name:p.name,icon:p.icon,price:c.price,days:c.days,addons:c.addons,qty:1});renderCart()}function renderCart(){document.querySelector('#badge').textContent=cart.reduce((n,x)=>n+x.qty,0);let box=document.querySelector('#items'),total=0;if(!cart.length){box.innerHTML='<p style="color:#666;margin-top:12px">Your cart is empty.</p>';document.querySelector('#checkout').style.display='none';return}document.querySelector('#checkout').style.display='block';box.innerHTML=cart.map(x=>{total+=x.price*x.qty;return`<div class="item"><div><b>${x.icon} ${x.name}</b><div style="font-size:12px;color:#555;margin-top:4px">${x.addons.join(', ')||'Standard Base Build'}</div><div style="font-size:12px;color:#137333;margin-top:4px">🚚 ${x.days} Days · ₹${x.price} × ${x.qty}</div></div><button onclick="removeItem('${x.key}')" style="border:0;padding:6px">Remove</button></div>`}).join('');document.querySelector('#total').textContent='₹'+total}function removeItem(key){cart=cart.filter(x=>x.key!==key);renderCart()}function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelector('#'+name).classList.add('active')}function checkout(){alert('Order received!');cart=[];renderCart();tab('home')}
-render();renderCart();
-</script>
+
+  <header>
+    <div class="brand">Electro<span>Projects</span> <small style="font-size:0.75rem; font-weight:normal;">Custom Tech Store</small></div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search custom shoes, BP ring..." oninput="renderProducts()" />
+      <button onclick="renderProducts()">🔍</button>
+    </div>
+  </header>
+
+  <div id="homeView" class="view active">
+    <div class="categories" id="categoryBar">
+      <button class="cat-btn active" onclick="setCategory('All', this)">All</button>
+      <button class="cat-btn" onclick="setCategory('Wearables', this)">Wearables</button>
+      <button class="cat-btn" onclick="setCategory('Desk Gadgets', this)">Desk Gadgets</button>
+      <button class="cat-btn" onclick="setCategory('Accessories', this)">Accessories</button>
+    </div>
+
+    <div class="banner">
+      <h2>Build Your Custom Piezo Shoes</h2>
+      <p>Select your hardware add-ons below. Price & build time update automatically.</p>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+  </div>
+
+  <div id="cartView" class="view">
+    <div class="cart-container">
+      <h2 style="margin-bottom: 12px;">Your Shopping Cart</h2>
+      <div id="cartItems"></div>
+      <div class="checkout-box" id="checkoutBox" style="display:none;">
+        <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:bold;">
+          <span>Total:</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+        <div id="maxDeliverySummary" style="font-size:0.82rem; color:#137333; margin-top:4px;"></div>
+        <button class="checkout-btn" onclick="checkout()">Proceed to Buy</button>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" id="navHome" onclick="switchTab('home')">
+      <span>🏠</span>
+      <span>Shop</span>
+    </button>
+    <button id="navCart" onclick="switchTab('cart')">
+      <span>🛒</span>
+      <span>Cart</span>
+      <span class="badge" id="cartBadge">0</span>
+    </button>
+  </nav>
+
+  <script>
+    const products = [
+      {
+        id: 1,
+        name: "Custom Piezoelectric Smart Shoes",
+        category: "Wearables",
+        icon: "👟",
+        featured: true,
+        desc: "Includes Piezo Power Core + USB Charging Out. Customize with extra modules:",
+        basePrice: 1299,
+        baseDays: 4,
+        addons: [
+          { id: "oled", name: "Dual OLED Step & Battery Screens", price: 350, days: 2 },
+          { id: "solar", name: "Side Solar Panel + Diode Charging", price: 250, days: 1 },
+          { id: "bat", name: "High-Capacity 18650 Battery Upgrade", price: 150, days: 0 },
+          { id: "ble", name: "Bluetooth App Step & Calorie Sync", price: 300, days: 2 }
+        ]
+      },
+      {
+        id: 2,
+        name: "VitalPulse BP & HR Smart Ring",
+        category: "Wearables",
+        icon: "💍",
+        desc: "Tracks pulse, SpO2, sleep & BP trends via phone app.",
+        basePrice: 2499,
+        baseDays: 2
+      },
+      {
+        id: 3,
+        name: "Mini Desk Buddy Robot",
+        category: "Desk Gadgets",
+        icon: "🤖",
+        desc: "Interactive study companion with mood expressions.",
+        basePrice: 899,
+        baseDays: 3
+      },
+      {
+        id: 4,
+        name: "Piezo Tap-to-Light Keychain",
+        category: "Accessories",
+        icon: "🔦",
+        desc: "Squeeze-powered emergency LED light. Zero batteries.",
+        basePrice: 249,
+        baseDays: 2
+      },
+      {
+        id: 5,
+        name: "Smart Posture Alert Clip",
+        category: "Wearables",
+        icon: "🎽",
+        desc: "Vibrates gently when you slouch while studying.",
+        basePrice: 549,
+        baseDays: 2
+      }
+    ];
+
+    let currentCategory = "All";
+    let cart = [];
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProducts();
+    }
+
+    function getCustomConfig(product) {
+      let totalPrice = product.basePrice;
+      let totalDays = product.baseDays;
+      let selectedAddons = [];
+
+      if (product.addons) {
+        product.addons.forEach(addon => {
+          const cb = document.getElementById(`addon-${product.id}-${addon.id}`);
+          if (cb && cb.checked) {
+            totalPrice += addon.price;
+            totalDays += addon.days;
+            selectedAddons.push(addon.name);
+          }
+        });
+      }
+      return { totalPrice, totalDays, selectedAddons };
+    }
+
+    function updateCustomUI(productId) {
+      const product = products.find(p => p.id === productId);
+      const { totalPrice, totalDays } = getCustomConfig(product);
+      document.getElementById(`price-${productId}`).innerText = "₹" + totalPrice;
+      document.getElementById(`days-${productId}`).innerText = "🚚 " + totalDays + " Days";
+    }
+
+    function renderProducts() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const grid = document.getElementById("productGrid");
+      const filtered = products.filter(p => {
+        const matchCat = currentCategory === "All" || p.category === currentCategory;
+        const matchQuery = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      grid.innerHTML = filtered.map(p => {
+        const addonsHTML = p.addons ? `
+          <div class="customizer">
+            <div class="customizer-title">⚙️ Customize Parts (+Cost / +Build Time):</div>
+            ${p.addons.map(a => `
+              <div class="addon-row">
+                <label>
+                  <input type="checkbox" id="addon-${p.id}-${a.id}" onchange="updateCustomUI(${p.id})" />
+                  <span>${a.name}</span>
+                </label>
+                <span class="addon-meta">+₹${a.price} · +${a.days}d</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : "";
+
+        return `
+          <div class="card ${p.featured ? "featured" : ""}">
+            <div>
+              <div class="card-img">${p.icon}</div>
+              <h3>${p.name}</h3>
+              <p>${p.desc}</p>
+              ${addonsHTML}
+            </div>
+            <div>
+              <div class="meta-bar">
+                <div class="price" id="price-${p.id}">₹${p.basePrice}</div>
+                <div class="delivery-tag" id="days-${p.id}">🚚 ${p.baseDays} Days</div>
+              </div>
+              <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const { totalPrice, totalDays, selectedAddons } = getCustomConfig(product);
+      const specsText = selectedAddons.length > 0 ? "Parts: " + selectedAddons.join(", ") : (product.addons ? "Standard Base Build" : "");
+      const cartKey = `${id}-${selectedAddons.join("|")}`;
+
+      const existing = cart.find(c => c.key === cartKey);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({
+          key: cartKey,
+          name: product.name,
+          icon: product.icon,
+          specs: specsText,
+          price: totalPrice,
+          days: totalDays,
+          qty: 1
+        });
+      }
+      updateCartUI();
+    }
+
+    function removeFromCart(key) {
+      cart = cart.filter(c => c.key !== key);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("cartBadge").innerText = totalItems;
+
+      const cartContainer = document.getElementById("cartItems");
+      const checkoutBox = document.getElementById("checkoutBox");
+
+      if (cart.length === 0) {
+        cartContainer.innerHTML = "<p style='color:#666;'>Your cart is empty. Customize a shoe or add a gadget!</p>";
+        checkoutBox.style.display = "none";
+        return;
+      }
+
+      checkoutBox.style.display = "block";
+      let totalPrice = 0;
+      let maxDays = 0;
+
+      cartContainer.innerHTML = cart.map(item => {
+        totalPrice += item.price * item.qty;
+        if (item.days > maxDays) maxDays = item.days;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${item.icon} ${item.name}</strong>
+              ${item.specs ? `<div class="cart-specs">${item.specs}</div>` : ""}
+              <div class="cart-deliv">🚚 Est. Delivery: ${item.days} Days</div>
+              <div style="font-size:0.85rem; margin-top:4px; font-weight:bold;">₹${item.price} × ${item.qty}</div>
+            </div>
+            <button onclick="removeFromCart('${item.key}')" style="background:#eee; border:none; padding:6px 10px; border-radius:6px; cursor:pointer;">Remove</button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("cartTotal").innerText = "₹" + totalPrice;
+      document.getElementById("maxDeliverySummary").innerText = `🚚 Complete order ships in ${maxDays} days`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+
+      if (tab === "home") {
+        document.getElementById("homeView").classList.add("active");
+        document.getElementById("navHome").classList.add("active");
+      } else {
+        document.getElementById("cartView").classList.add("active");
+        document.getElementById("navCart").classList.add("active");
+      }
+    }
+
+    function checkout() {
+      alert("Order received! Your custom parts list and delivery estimate have been saved.");
+      cart = [];
+      updateCartUI();
+      switchTab("home");
+    }
+
+    renderProducts();
+  </script>
 </body>
 </html>

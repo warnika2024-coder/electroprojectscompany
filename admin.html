@@ -1,2 +1,260 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ElectroProjects Admin</title><style>:root{--dark:#131921;--accent:#febd69;--green:#137333}*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}body{background:#f4f6f8;padding-bottom:75px}header{background:var(--dark);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}header h1 span{color:var(--accent)}.store-link{color:#fff;text-decoration:none;background:#37475a;padding:7px 9px;border-radius:6px;font-size:12px;font-weight:bold}.view{display:none;padding:12px}.view.active{display:block}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.kpi,.box{background:#fff;padding:12px;border-radius:10px;box-shadow:0 1px 3px #0002}.kpi{font-weight:bold}.kpi small{display:block;color:#666;font-weight:normal;margin-bottom:4px}.profit{color:var(--green)}.box{margin-bottom:12px}.box h2{font-size:15px;margin-bottom:10px}input,select{width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px}.btn{width:100%;border:0;border-radius:6px;padding:10px;background:var(--dark);color:#fff;font-weight:bold}.btn.accent{background:var(--accent);color:#111}.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee}.pill{border:0;border-radius:12px;padding:4px 8px;font-size:12px}.pending{background:#fef7e0;color:#b06000}.delivered{background:#e6f4ea;color:#137333}nav{position:fixed;bottom:0;width:100%;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px}nav button{border:0;background:none}</style></head><body><header><h1>Electro<span>Admin</span></h1><a class="store-link" href="index.html">Storefront</a></header><div id="dash" class="view active"><div class="kpis"><div class="kpi"><small>Total Sales</small><span id="sales">₹0</span></div><div class="kpi"><small>Net Profit</small><span class="profit" id="profit">₹0</span></div><div class="kpi"><small>Orders Completed</small><span id="done">0</span></div><div class="kpi"><small>Pending Builds</small><span id="pending">0</span></div></div><div class="box"><h2>➕ Log New Customer Order</h2><input id="customer" placeholder="Customer Name"><select id="product"><option value="Custom Piezo Shoes|1299|600">Custom Piezo Shoes (₹1,299)</option><option value="VitalPulse BP Smart Ring|2499|1250">VitalPulse BP Smart Ring (₹2,499)</option><option value="Mini Desk Buddy Robot|899|400">Mini Desk Buddy Robot (₹899)</option><option value="Piezo Tap Keychain|249|85">Piezo Tap Keychain (₹249)</option></select><div style="display:flex;gap:8px"><input id="sell" type="number" placeholder="Selling ₹"><input id="cost" type="number" placeholder="Parts Cost ₹"></div><button class="btn accent" onclick="addOrder()">Save Order & Update Profit</button></div><div class="box"><h2>📋 Recent Orders</h2><div id="orders"></div></div></div><div id="stock" class="view"><div class="box"><h2>📦 Parts & Product Stock</h2><div id="stockList"></div></div><div class="box"><h2>➕ Add New Part</h2><input id="stockName" placeholder="Part Name"><input id="stockQty" type="number" placeholder="Quantity"><button class="btn" onclick="addStock()">Add to Inventory</button></div></div><nav><button class="active" onclick="tab('dash')">📊<br>Sales & Profit</button><button onclick="tab('stock')">🧰<br>Parts Stock</button></nav><script>let orders=JSON.parse(localStorage.ep_orders||'null')||[{id:1,customer:'Aarav',product:'Custom Piezo Shoes',sell:1649,cost:780,status:'Pending'}],stock=JSON.parse(localStorage.ep_stock||'null')||[{id:1,name:'27mm Piezo Discs',qty:24},{id:2,name:'OLED Displays',qty:6},{id:3,name:'BP Smart Rings',qty:3}];function fill(){let p=document.querySelector('#product').value.split('|');document.querySelector('#sell').value=p[1];document.querySelector('#cost').value=p[2]}document.querySelector('#product').onchange=fill;function save(){localStorage.ep_orders=JSON.stringify(orders);localStorage.ep_stock=JSON.stringify(stock)}function addOrder(){let c=document.querySelector('#customer').value||'Walk-in Customer',p=document.querySelector('#product').value.split('|'),s=+document.querySelector('#sell').value,k=+document.querySelector('#cost').value;if(!s)return alert('Enter a selling price');orders.unshift({id:Date.now(),customer:c,product:p[0],sell:s,cost:k,status:'Pending'});save();render()}function toggle(id){let o=orders.find(x=>x.id===id);o.status=o.status==='Pending'?'Delivered':'Pending';save();render()}function updateStock(id,d){let s=stock.find(x=>x.id===id);s.qty=Math.max(0,s.qty+d);save();renderStock()}function addStock(){let n=document.querySelector('#stockName').value.trim(),q=+document.querySelector('#stockQty').value;if(!n)return;stock.push({id:Date.now(),name:n,qty:q||0});save();renderStock()}function render(){let sales=0,profit=0,done=0,pending=0;document.querySelector('#orders').innerHTML=orders.map(o=>{let p=o.sell-o.cost;sales+=o.sell;profit+=p;o.status==='Delivered'?done++:pending++;return`<div class="row"><div><b>${o.product}</b><br><small>${o.customer} · Profit <b class="profit">+₹${p}</b></small></div><div style="text-align:right"><b>₹${o.sell}</b><br><button class="pill ${o.status==='Delivered'?'delivered':'pending'}" onclick="toggle(${o.id})">${o.status}</button></div></div>`}).join('');document.querySelector('#sales').textContent='₹'+sales;document.querySelector('#profit').textContent='₹'+profit;document.querySelector('#done').textContent=done;document.querySelector('#pending').textContent=pending;renderStock()}function renderStock(){document.querySelector('#stockList').innerHTML=stock.map(s=>`<div class="row"><b>${s.name}${s.qty<=3?' <span style="color:#b12704">Low Stock</span>':''}</b><div><button onclick="updateStock(${s.id},-1)">−</button> <b>${s.qty}</b> <button onclick="updateStock(${s.id},1)">+</button></div></div>`).join('')}function tab(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelector('#'+v).classList.add('active')}fill();render();</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ElectroProjects Admin</title>
+  <style>
+    :root {
+      --primary: #131921;
+      --secondary: #232f3e;
+      --accent: #febd69;
+      --green: #137333;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: #111; padding-bottom: 75px; }
+
+    header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    header h1 { font-size: 1.15rem; }
+    header span { color: var(--accent); }
+    .badge-live { background: #1e8e3e; font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; }
+
+    .view { display: none; padding: 12px; }
+    .view.active { display: block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card); padding: 12px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .kpi-label { font-size: 0.75rem; color: #555; margin-bottom: 4px; }
+    .kpi-val { font-size: 1.35rem; font-weight: bold; }
+    .kpi-val.profit { color: var(--green); }
+
+    .box { background: var(--card); padding: 14px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .box h2 { font-size: 0.95rem; margin-bottom: 10px; color: var(--secondary); }
+    input, select { width: 100%; padding: 9px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.88rem; }
+    .btn { background: var(--primary); color: white; border: none; padding: 10px; width: 100%; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .btn-accent { background: var(--accent); color: #111; }
+
+    .row-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 0.85rem; }
+    .row-item:last-child { border-bottom: none; }
+    .status-pill { padding: 3px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: bold; cursor: pointer; border: none; }
+    .status-pending { background: #fef7e0; color: #b06000; }
+    .status-done { background: #e6f4ea; color: #137333; }
+    .qty-ctrl button { background: #eee; border: none; width: 26px; height: 26px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #ddd; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+    nav button { background: none; border: none; font-size: 0.82rem; color: #555; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    nav button.active { color: var(--primary); font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Electro<span>Admin</span></h1>
+    <span class="badge-live">● Offline Ready</span>
+  </header>
+
+  <div id="dashView" class="view active">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Sales</div>
+        <div class="kpi-val" id="kpiSales">₹0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Net Profit</div>
+        <div class="kpi-val profit" id="kpiProfit">₹0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Orders Completed</div>
+        <div class="kpi-val" id="kpiOrders">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pending Builds</div>
+        <div class="kpi-val" id="kpiPending">0</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>➕ Log New Customer Order</h2>
+      <input type="text" id="custName" placeholder="Customer Name (e.g., Rahul - UK 8)" />
+      <select id="prodSelect" onchange="autoFillCost()">
+        <option value="Custom Piezo Shoes (Base)|1299|600|4">Custom Piezo Shoes - Base (₹1,299)</option>
+        <option value="Custom Piezo Shoes (Pro OLED)|1649|780|6">Custom Piezo Shoes + OLED (₹1,649)</option>
+        <option value="Custom Piezo Shoes (Full Hybrid)|2199|1050|8">Custom Piezo Shoes - Full Hybrid (₹2,199)</option>
+        <option value="VitalPulse BP Smart Ring|2499|1250|2">VitalPulse BP Smart Ring (₹2,499)</option>
+        <option value="Piezo Tap Keychain|249|85|2">Piezo Tap Keychain (₹249)</option>
+        <option value="Mini Desk Buddy Robot|899|400|3">Mini Desk Buddy Robot (₹899)</option>
+      </select>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="sellPrice" placeholder="Selling ₹" />
+        <input type="number" id="partsCost" placeholder="Parts Cost ₹" />
+      </div>
+      <button class="btn btn-accent" onclick="addOrder()">Save Order & Update Profit</button>
+    </div>
+
+    <div class="box">
+      <h2>📋 Recent Orders (Tap Status to Toggle)</h2>
+      <div id="orderList"></div>
+    </div>
+  </div>
+
+  <div id="stockView" class="view">
+    <div class="box">
+      <h2>📦 Parts & Product Stock</h2>
+      <div id="stockList"></div>
+    </div>
+    <div class="box">
+      <h2>➕ Add New Part / Product</h2>
+      <input type="text" id="newStockName" placeholder="Part Name (e.g., 27mm Piezo Discs)" />
+      <input type="number" id="newStockQty" placeholder="Starting Quantity" />
+      <button class="btn" onclick="addStockItem()">Add to Inventory</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" id="navDash" onclick="switchTab('dash')">
+      <span>📊</span>
+      <span>Sales & Profit</span>
+    </button>
+    <button id="navStock" onclick="switchTab('stock')">
+      <span>🧰</span>
+      <span>Parts Stock</span>
+    </button>
+  </nav>
+
+  <script>
+    let orders = JSON.parse(localStorage.getItem("ep_orders")) || [
+      { id: 1, customer: "Aarav (Size 9)", product: "Custom Piezo Shoes (Pro OLED)", sell: 1649, cost: 780, status: "Pending" },
+      { id: 2, customer: "Sneha", product: "VitalPulse BP Smart Ring", sell: 2499, cost: 1250, status: "Delivered" }
+    ];
+
+    let stock = JSON.parse(localStorage.getItem("ep_stock")) || [
+      { id: 1, name: "27mm Piezo Discs", qty: 24 },
+      { id: 2, name: "TP4056 + Boost Modules", qty: 8 },
+      { id: 3, name: "0.96\" OLED Displays", qty: 6 },
+      { id: 4, name: "HC-05 Bluetooth Modules", qty: 4 },
+      { id: 5, name: "Plain Base Shoes (Pairs)", qty: 5 },
+      { id: 6, name: "BP Smart Rings", qty: 3 }
+    ];
+
+    function saveData() {
+      localStorage.setItem("ep_orders", JSON.stringify(orders));
+      localStorage.setItem("ep_stock", JSON.stringify(stock));
+    }
+
+    function autoFillCost() {
+      const parts = document.getElementById("prodSelect").value.split("|");
+      document.getElementById("sellPrice").value = parts[1];
+      document.getElementById("partsCost").value = parts[2];
+    }
+
+    function addOrder() {
+      const customer = document.getElementById("custName").value.trim() || "Walk-in Customer";
+      const prodName = document.getElementById("prodSelect").value.split("|")[0];
+      const sell = Number(document.getElementById("sellPrice").value);
+      const cost = Number(document.getElementById("partsCost").value);
+
+      if (!sell) return alert("Enter a valid selling price.");
+
+      orders.unshift({ id: Date.now(), customer, product: prodName, sell, cost, status: "Pending" });
+      document.getElementById("custName").value = "";
+      saveData();
+      renderAll();
+    }
+
+    function toggleStatus(id) {
+      const order = orders.find(o => o.id === id);
+      if (order) {
+        order.status = order.status === "Pending" ? "Delivered" : "Pending";
+        saveData();
+        renderAll();
+      }
+    }
+
+    function updateStock(id, delta) {
+      const item = stock.find(s => s.id === id);
+      if (item) {
+        item.qty = Math.max(0, item.qty + delta);
+        saveData();
+        renderStock();
+      }
+    }
+
+    function addStockItem() {
+      const name = document.getElementById("newStockName").value.trim();
+      const qty = Number(document.getElementById("newStockQty").value);
+      if (!name) return;
+      stock.push({ id: Date.now(), name, qty: qty || 0 });
+      document.getElementById("newStockName").value = "";
+      document.getElementById("newStockQty").value = "";
+      saveData();
+      renderStock();
+    }
+
+    function renderAll() {
+      let totalSales = 0, totalProfit = 0, doneCount = 0, pendingCount = 0;
+
+      document.getElementById("orderList").innerHTML = orders.map(o => {
+        const profit = o.sell - o.cost;
+        totalSales += o.sell;
+        totalProfit += profit;
+        if (o.status === "Delivered") doneCount++;
+        else pendingCount++;
+
+        return `
+          <div class="row-item">
+            <div>
+              <strong>${o.product}</strong><br/>
+              <span style="color:#555; font-size:0.78rem;">${o.customer} · Profit: <b style="color:#137333;">+₹${profit}</b></span>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:bold; margin-bottom:4px;">₹${o.sell}</div>
+              <button class="status-pill ${o.status === 'Delivered' ? 'status-done' : 'status-pending'}" onclick="toggleStatus(${o.id})">
+                ${o.status}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("kpiSales").innerText = "₹" + totalSales;
+      document.getElementById("kpiProfit").innerText = "₹" + totalProfit;
+      document.getElementById("kpiOrders").innerText = doneCount;
+      document.getElementById("kpiPending").innerText = pendingCount;
+      renderStock();
+    }
+
+    function renderStock() {
+      document.getElementById("stockList").innerHTML = stock.map(s => `
+        <div class="row-item">
+          <div>
+            <strong>${s.name}</strong>
+            ${s.qty <= 3 ? '<span style="color:#b12704; font-size:0.72rem; font-weight:bold;"> (Low Stock!)</span>' : ''}
+          </div>
+          <div class="qty-ctrl" style="display:flex; align-items:center; gap:8px;">
+            <button onclick="updateStock(${s.id}, -1)">-</button>
+            <strong style="min-width:20px; text-align:center;">${s.qty}</strong>
+            <button onclick="updateStock(${s.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      if (tab === "dash") {
+        document.getElementById("dashView").classList.add("active");
+        document.getElementById("navDash").classList.add("active");
+      } else {
+        document.getElementById("stockView").classList.add("active");
+        document.getElementById("navStock").classList.add("active");
+      }
+    }
+
+    autoFillCost();
+    renderAll();
+  </script>
+</body>
+</html>
